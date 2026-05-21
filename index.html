@@ -2,482 +2,660 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <title>Broker Search</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Broker Finder</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
-    :root {
-      --bg: #f5f7fb;
-      --card: #ffffff;
-      --text: #172033;
-      --muted: #667085;
-      --primary: #1f4fd8;
-      --primary-dark: #183ca3;
-      --border: #d9e1f2;
-      --chip: #eef3ff;
-    }
+    * { box-sizing: border-box; }
 
-    * {
-      box-sizing: border-box;
+    :root {
+      --charcoal: #1a1f27;
+      --slate: #475569;
+      --gray: #e5e7eb;
+      --light-gray: #f2f4f7;
+      --off-white: #fafafb;
+      --red: #ff0000;
     }
 
     body {
       margin: 0;
-      font-family: Inter, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #fafafb 0%, #f2f4f7 100%);
+      color: var(--charcoal);
+      min-height: 100vh;
     }
 
-    .hero {
-      background: linear-gradient(135deg, #101828, #1f4fd8);
-      color: white;
-      padding: 56px 20px 42px;
+    .page {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 42px 28px 80px;
+    }
+
+    .header {
       text-align: center;
+      margin-bottom: 34px;
     }
 
-    .hero h1 {
+    .header h1 {
       margin: 0;
-      font-size: 46px;
-      letter-spacing: -1px;
+      font-size: 56px;
+      line-height: 1;
+      font-weight: 750;
+      letter-spacing: -1.8px;
+      color: var(--charcoal);
     }
 
-    .hero p {
-      margin: 12px auto 0;
-      max-width: 720px;
-      color: #dbe5ff;
-      font-size: 17px;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: -28px auto 60px;
-      padding: 0 20px;
+    .header p {
+      margin: 14px 0 0;
+      font-size: 18px;
+      color: var(--slate);
     }
 
     .search-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 16px 40px rgba(16, 24, 40, 0.12);
+      background: #fff;
+      border: 1px solid var(--gray);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(26, 31, 39, 0.08);
+      margin-bottom: 26px;
     }
 
-    .main-search {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 16px;
+    .search-wrap {
+      position: relative;
+      margin-bottom: 22px;
     }
 
-    .main-search input {
-      flex: 1;
-      padding: 16px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      font-size: 16px;
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate);
+      font-size: 22px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 64px;
+      padding: 0 20px 0 58px;
+      font-size: 18px;
+      border: 1px solid #cbd2da;
+      border-radius: 8px;
       outline: none;
+      background: #fff;
+      color: var(--charcoal);
     }
 
-    .main-search input:focus,
+    .search-input:focus,
     select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(31, 79, 216, 0.12);
-    }
-
-    button {
-      border: none;
-      border-radius: 14px;
-      background: var(--primary);
-      color: white;
-      padding: 0 24px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: var(--primary-dark);
+      border-color: var(--charcoal);
+      box-shadow: 0 0 0 3px rgba(26, 31, 39, 0.08);
     }
 
     .filters {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+      grid-template-columns: 1fr 1fr 180px;
+      gap: 24px;
+      align-items: end;
     }
 
-    select,
-    .file-upload {
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+
+    select {
       width: 100%;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: white;
-      color: var(--text);
-      font-size: 14px;
+      height: 56px;
+      padding: 0 16px;
+      font-size: 16px;
+      border: 1px solid #cbd2da;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--charcoal);
+      outline: none;
     }
 
-    .file-row {
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .results-header {
-      margin: 28px 0 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .results-header h2 {
-      margin: 0;
-      font-size: 22px;
-    }
-
-    .count {
-      background: var(--chip);
-      color: var(--primary);
-      padding: 8px 12px;
-      border-radius: 999px;
+    .clear-btn {
+      height: 56px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--charcoal);
+      color: #fff;
+      font-size: 16px;
       font-weight: 700;
-      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(26, 31, 39, 0.18);
+    }
+
+    .clear-btn:hover {
+      background: #000;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 22px 0 18px;
+      gap: 20px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--slate);
+      font-size: 16px;
+    }
+
+    .meta strong {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .sort-box {
+      background: #fff;
+      border: 1px solid var(--gray);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--charcoal);
+      font-size: 15px;
     }
 
     .results {
       display: grid;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .broker-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 8px 22px rgba(16, 24, 40, 0.06);
+    .result {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 28px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--gray);
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 10px 26px rgba(26, 31, 39, 0.06);
+      position: relative;
+      overflow: hidden;
     }
 
-    .broker-top {
+    .result::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 5px;
+      height: 100%;
+      background: var(--red);
+    }
+
+    .broker-main {
       display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 24px;
+      min-width: 0;
     }
 
-    .broker-name {
-      font-size: 21px;
-      font-weight: 800;
-      margin-bottom: 4px;
+    .avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--charcoal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 29px;
+      font-weight: 750;
+      flex: 0 0 auto;
     }
 
-    .company {
-      color: var(--muted);
-      font-size: 15px;
+    .broker-info h2 {
+      margin: 0 0 7px;
+      color: #0b0f14;
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.3px;
     }
 
-    .location {
-      background: #f2f4f7;
+    .firm {
+      margin-bottom: 13px;
+      color: #334155;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
       border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 700;
+      background: var(--light-gray);
+      color: var(--slate);
+      font-size: 14px;
       white-space: nowrap;
     }
 
-    .broker-grid {
+    .actions {
+      border-left: 1px solid var(--gray);
+      padding-left: 28px;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .action-link {
+      display: flex;
+      align-items: center;
       gap: 12px;
-      margin-top: 12px;
+      color: var(--red);
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 650;
     }
 
-    .field {
-      background: #f8faff;
-      border: 1px solid #e7edfb;
-      border-radius: 12px;
-      padding: 11px;
-      min-height: 66px;
+    .action-link:hover {
+      text-decoration: underline;
     }
 
-    .label {
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 5px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .value {
-      font-size: 14px;
-      word-break: break-word;
-    }
-
-    .empty {
+    .action-icon {
+      width: 22px;
+      color: var(--charcoal);
       text-align: center;
-      background: white;
-      border: 1px dashed var(--border);
-      border-radius: 18px;
-      padding: 40px;
-      color: var(--muted);
+      font-size: 18px;
     }
 
-    @media (max-width: 850px) {
-      .filters,
-      .broker-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .empty,
+    .error {
+      background: #fff;
+      border: 1px solid var(--gray);
+      border-radius: 12px;
+      padding: 30px;
+      color: var(--slate);
+      text-align: center;
+    }
+
+    .error { color: #b00020; }
+
+    @media (max-width: 900px) {
+      .page {
+        padding: 32px 16px 60px;
       }
 
-      .main-search {
+      .header h1 {
+        font-size: 42px;
+      }
+
+      .header p {
+        font-size: 16px;
+      }
+
+      .search-panel {
+        padding: 18px;
+        border-radius: 14px;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .clear-btn {
+        width: 100%;
+      }
+
+      .toolbar {
         flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
       }
 
-      button {
-        padding: 14px;
+      .sort-box {
+        width: 100%;
+        text-align: center;
+      }
+
+      .result {
+        grid-template-columns: 1fr;
+        padding: 22px;
+        gap: 18px;
+      }
+
+      .broker-main {
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .actions {
+        border-left: none;
+        border-top: 1px solid var(--gray);
+        padding-left: 0;
+        padding-top: 16px;
       }
     }
 
     @media (max-width: 560px) {
-      .filters,
-      .broker-grid {
-        grid-template-columns: 1fr;
+      .page {
+        padding: 28px 14px 50px;
       }
 
-      .hero h1 {
-        font-size: 34px;
+      .header {
+        margin-bottom: 24px;
       }
 
-      .broker-top {
-        flex-direction: column;
+      .header h1 {
+        font-size: 36px;
+        letter-spacing: -1px;
       }
 
-      .location {
-        width: fit-content;
+      .search-input {
+        height: 56px;
+        font-size: 16px;
+        padding-left: 50px;
+      }
+
+      select,
+      .clear-btn {
+        height: 52px;
+        font-size: 15px;
+      }
+
+      .result {
+        padding: 18px;
+      }
+
+      .avatar {
+        width: 56px;
+        height: 56px;
+        font-size: 21px;
+      }
+
+      .broker-info h2 {
+        font-size: 18px;
+      }
+
+      .firm {
+        font-size: 14px;
+      }
+
+      .tag {
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+
+      .action-link {
+        font-size: 15px;
       }
     }
   </style>
 </head>
 
 <body>
-  <section class="hero">
-    <h1>Broker Finder</h1>
-    <p>Search and filter brokers by name, company, city, state, industry, phone, email, and more.</p>
-  </section>
+  <main class="page">
+    <header class="header">
+      <h1>Broker Search</h1>
+      <p>Find and connect with business brokers across the United States.</p>
+    </header>
 
-  <main class="container">
     <section class="search-panel">
-      <div class="main-search">
-        <input id="searchInput" type="text" placeholder="Search brokers, companies, cities, states, emails..." />
-        <button onclick="applyFilters()">Search</button>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="search" class="search-input" placeholder="Search brokers, firms, websites..." autofocus />
       </div>
 
       <div class="filters">
-        <select id="stateFilter">
-          <option value="">All States</option>
-        </select>
+        <div class="field">
+          <label for="cityFilter">City</label>
+          <select id="cityFilter">
+            <option value="">All Cities</option>
+          </select>
+        </div>
 
-        <select id="cityFilter">
-          <option value="">All Cities</option>
-        </select>
+        <div class="field">
+          <label for="stateFilter">State</label>
+          <select id="stateFilter">
+            <option value="">All States</option>
+          </select>
+        </div>
 
-        <select id="companyFilter">
-          <option value="">All Companies</option>
-        </select>
-
-        <select id="sortFilter">
-          <option value="name">Sort by Broker Name</option>
-          <option value="company">Sort by Company</option>
-          <option value="state">Sort by State</option>
-          <option value="city">Sort by City</option>
-        </select>
-      </div>
-
-      <div class="file-row">
-        <span>Upload your broker Excel or CSV file</span>
-        <input class="file-upload" type="file" id="fileInput" accept=".xlsx,.xls,.csv" />
+        <button id="clearBtn" class="clear-btn" type="button">Clear Filters</button>
       </div>
     </section>
 
-    <div class="results-header">
-      <h2>Broker Results</h2>
-      <div class="count" id="resultCount">0 brokers</div>
+    <div class="toolbar">
+      <div id="meta" class="meta"></div>
+      <div class="sort-box">Sort by: Name A–Z</div>
     </div>
 
-    <section id="results" class="results">
-      <div class="empty">Upload your broker file to begin searching.</div>
-    </section>
+    <div id="results" class="results"></div>
   </main>
 
   <script>
+    const SHEET_ID = "1Y7tE77dQkrWlTLwrCVX0U8AJwLN48F45d34GXOKbMCg";
+    const GID = "0";
+
     let brokers = [];
 
-    const fieldAliases = {
-      name: ["name", "broker", "broker name", "contact", "contact name"],
-      company: ["company", "company name", "firm", "brokerage"],
-      city: ["city"],
-      state: ["state", "st"],
-      email: ["email", "email address"],
-      phone: ["phone", "phone number", "mobile", "cell"],
-      website: ["website", "url", "company website"],
-      industry: ["industry", "sector", "niche", "category"],
-      notes: ["notes", "description", "comments"]
-    };
+    const searchInput = document.getElementById("search");
+    const cityFilter = document.getElementById("cityFilter");
+    const stateFilter = document.getElementById("stateFilter");
+    const clearBtn = document.getElementById("clearBtn");
+    const meta = document.getElementById("meta");
+    const results = document.getElementById("results");
 
-    function normalizeKey(key) {
-      return String(key || "").trim().toLowerCase();
+    function handleSheetResponse(response) {
+      try {
+        const rows = response.table.rows || [];
+
+        brokers = rows
+          .map(row => {
+            const cells = row.c || [];
+            const location = clean(getCell(cells, 1));
+            const parsed = parseLocation(location);
+
+            return {
+              name: clean(getCell(cells, 0)),
+              location,
+              city: parsed.city,
+              state: parsed.state,
+              firm: clean(getCell(cells, 2)),
+              website: clean(getCell(cells, 3)),
+              profile: clean(getCell(cells, 4))
+            };
+          })
+          .filter(broker => {
+            const name = broker.name.toLowerCase();
+            const location = broker.location.toLowerCase();
+            const firm = broker.firm.toLowerCase();
+
+            const isHeader =
+              name === "name" ||
+              location === "location" ||
+              firm === "firm/company";
+
+            return !isHeader && (broker.name || broker.location || broker.firm);
+          });
+
+        brokers = dedupe(brokers).sort((a, b) => a.name.localeCompare(b.name));
+
+        buildFilters();
+        render();
+      } catch (err) {
+        showError();
+      }
     }
 
-    function getField(row, field) {
-      const aliases = fieldAliases[field];
+    function parseLocation(location) {
+      if (!location) return { city: "", state: "" };
+      const parts = location.split(",").map(part => part.trim());
 
-      for (const alias of aliases) {
-        const match = Object.keys(row).find(
-          key => normalizeKey(key) === alias
-        );
-
-        if (match && row[match] !== undefined && row[match] !== null) {
-          return String(row[match]).trim();
-        }
+      if (parts.length >= 2) {
+        return {
+          city: parts[0],
+          state: parts.slice(1).join(", ")
+        };
       }
 
-      return "";
+      return { city: location, state: "" };
     }
 
-    function getAllText(row) {
-      return Object.values(row)
-        .join(" ")
-        .toLowerCase();
+    function getCell(cells, index) {
+      return cells[index] && cells[index].v ? String(cells[index].v) : "";
     }
 
-    document.getElementById("fileInput").addEventListener("change", handleFile);
-    document.getElementById("searchInput").addEventListener("input", applyFilters);
-    document.getElementById("stateFilter").addEventListener("change", applyFilters);
-    document.getElementById("cityFilter").addEventListener("change", applyFilters);
-    document.getElementById("companyFilter").addEventListener("change", applyFilters);
-    document.getElementById("sortFilter").addEventListener("change", applyFilters);
-
-    function handleFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-
-      reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: "array" });
-        const firstSheet = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[firstSheet];
-
-        brokers = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
-
-        populateFilters();
-        applyFilters();
-      };
-
-      reader.readAsArrayBuffer(file);
+    function clean(value) {
+      return String(value || "").trim().replace(/\s+/g, " ");
     }
 
-    function populateFilters() {
-      populateDropdown("stateFilter", brokers.map(row => getField(row, "state")), "All States");
-      populateDropdown("cityFilter", brokers.map(row => getField(row, "city")), "All Cities");
-      populateDropdown("companyFilter", brokers.map(row => getField(row, "company")), "All Companies");
+    function dedupe(data) {
+      const seen = new Set();
+
+      return data.filter(broker => {
+        const key = [
+          broker.name,
+          broker.location,
+          broker.firm,
+          broker.profile
+        ].join("|").toLowerCase().replace(/\s+/g, "");
+
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
     }
 
-    function populateDropdown(id, values, defaultText) {
-      const dropdown = document.getElementById(id);
-      const uniqueValues = [...new Set(values.filter(Boolean))].sort();
+    function buildFilters() {
+      cityFilter.innerHTML = `<option value="">All Cities</option>`;
+      stateFilter.innerHTML = `<option value="">All States</option>`;
 
-      dropdown.innerHTML = `<option value="">${defaultText}</option>`;
+      const cities = [...new Set(brokers.map(b => b.city).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
 
-      uniqueValues.forEach(value => {
+      const states = [...new Set(brokers.map(b => b.state).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+
+      cities.forEach(city => {
         const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
-        dropdown.appendChild(option);
+        option.value = city;
+        option.textContent = city;
+        cityFilter.appendChild(option);
+      });
+
+      states.forEach(state => {
+        const option = document.createElement("option");
+        option.value = state;
+        option.textContent = state;
+        stateFilter.appendChild(option);
       });
     }
 
-    function applyFilters() {
-      const search = document.getElementById("searchInput").value.toLowerCase();
-      const state = document.getElementById("stateFilter").value;
-      const city = document.getElementById("cityFilter").value;
-      const company = document.getElementById("companyFilter").value;
-      const sortBy = document.getElementById("sortFilter").value;
+    function getFilteredBrokers() {
+      const query = searchInput.value.toLowerCase().trim();
+      const selectedCity = cityFilter.value;
+      const selectedState = stateFilter.value;
 
-      let filtered = brokers.filter(row => {
-        const matchesSearch = !search || getAllText(row).includes(search);
-        const matchesState = !state || getField(row, "state") === state;
-        const matchesCity = !city || getField(row, "city") === city;
-        const matchesCompany = !company || getField(row, "company") === company;
+      return brokers.filter(broker => {
+        const searchableText = [
+          broker.name,
+          broker.location,
+          broker.city,
+          broker.state,
+          broker.firm,
+          broker.website,
+          broker.profile
+        ].join(" ").toLowerCase();
 
-        return matchesSearch && matchesState && matchesCity && matchesCompany;
+        return (
+          (!query || searchableText.includes(query)) &&
+          (!selectedCity || broker.city === selectedCity) &&
+          (!selectedState || broker.state === selectedState)
+        );
       });
-
-      filtered.sort((a, b) => {
-        return getField(a, sortBy).localeCompare(getField(b, sortBy));
-      });
-
-      renderResults(filtered);
     }
 
-    function renderResults(data) {
-      const results = document.getElementById("results");
-      const count = document.getElementById("resultCount");
+    function render() {
+      const data = getFilteredBrokers();
 
-      count.textContent = `${data.length} broker${data.length === 1 ? "" : "s"}`;
+      const hasFilters =
+        searchInput.value.trim() || cityFilter.value || stateFilter.value;
+
+      results.innerHTML = "";
+
+      meta.innerHTML = hasFilters
+        ? `<strong>${data.length}</strong> results found`
+        : "";
 
       if (!data.length) {
-        results.innerHTML = `<div class="empty">No brokers found. Try changing your search or filters.</div>`;
+        results.innerHTML = `<div class="empty">No brokers found.</div>`;
         return;
       }
 
-      results.innerHTML = data.map(row => {
-        const name = getField(row, "name") || "Unnamed Broker";
-        const company = getField(row, "company") || "Company not listed";
-        const city = getField(row, "city");
-        const state = getField(row, "state");
-        const email = getField(row, "email");
-        const phone = getField(row, "phone");
-        const website = getField(row, "website");
-        const industry = getField(row, "industry");
-        const notes = getField(row, "notes");
+      data.slice(0, 150).forEach(broker => {
+        const div = document.createElement("div");
+        div.className = "result";
 
-        const location = [city, state].filter(Boolean).join(", ") || "Location not listed";
+        div.innerHTML = `
+          <div class="broker-main">
+            <div class="avatar">${escapeHTML(getInitials(broker.name))}</div>
 
-        return `
-          <article class="broker-card">
-            <div class="broker-top">
-              <div>
-                <div class="broker-name">${escapeHTML(name)}</div>
-                <div class="company">${escapeHTML(company)}</div>
+            <div class="broker-info">
+              <h2>${escapeHTML(broker.name || "Unnamed Broker")}</h2>
+              <div class="firm">${escapeHTML(broker.firm || "Firm not listed")}</div>
+
+              <div class="tags">
+                ${broker.location ? `<span class="tag">⌖ ${escapeHTML(broker.location)}</span>` : ""}
+                <span class="tag">▦ Business Broker</span>
               </div>
-              <div class="location">${escapeHTML(location)}</div>
             </div>
+          </div>
 
-            <div class="broker-grid">
-              ${infoField("Email", email)}
-              ${infoField("Phone", phone)}
-              ${infoField("Website", website)}
-              ${infoField("Industry", industry)}
-              ${infoField("City", city)}
-              ${infoField("State", state)}
-              ${infoField("Company", company)}
-              ${infoField("Notes", notes)}
-            </div>
-          </article>
+          <div class="actions">
+            ${
+              broker.website
+                ? `<a class="action-link" href="${formatURL(broker.website)}" target="_blank"><span class="action-icon">◎</span>Visit Website ↗</a>`
+                : ""
+            }
+
+            ${
+              broker.profile
+                ? `<a class="action-link" href="${formatURL(broker.profile)}" target="_blank"><span class="action-icon">▧</span>View BizBuySell Profile ↗</a>`
+                : ""
+            }
+          </div>
         `;
-      }).join("");
+
+        results.appendChild(div);
+      });
     }
 
-    function infoField(label, value) {
-      return `
-        <div class="field">
-          <div class="label">${label}</div>
-          <div class="value">${escapeHTML(value || "—")}</div>
-        </div>
-      `;
+    function getInitials(name) {
+      if (!name) return "?";
+
+      return name
+        .replace(/[^a-zA-Z\s]/g, "")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word[0])
+        .join("")
+        .toUpperCase() || "?";
+    }
+
+    function formatURL(url) {
+      if (!url) return "";
+      if (url.startsWith("http://") || url.startsWith("https://")) return url;
+      return "https://" + url;
     }
 
     function escapeHTML(value) {
@@ -488,6 +666,27 @@
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
     }
+
+    function showError() {
+      meta.innerHTML = `<div class="error">Could not load brokers. Make sure the Google Sheet is public view-only or published to web.</div>`;
+    }
+
+    searchInput.addEventListener("input", render);
+    cityFilter.addEventListener("change", render);
+    stateFilter.addEventListener("change", render);
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      cityFilter.value = "";
+      stateFilter.value = "";
+      render();
+      searchInput.focus();
+    });
+
+    const script = document.createElement("script");
+    script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:handleSheetResponse&gid=${GID}`;
+    script.onerror = showError;
+    document.body.appendChild(script);
   </script>
 </body>
 </html>
